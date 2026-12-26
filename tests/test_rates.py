@@ -1,11 +1,12 @@
-from datetime import date
+from datetime import date, timedelta
 
-from src.rates import estimate, load_players, weighted
+from src.rates import HALF_LIFE_DAYS, estimate, load_players, weighted
 
 
 def test_recency_weight():
     cutoff = date(2027, 1, 1)
-    n, total = weighted([(date(2025, 1, 1), 100)], cutoff)   # 730 days earlier
+    old = cutoff - timedelta(days=HALF_LIFE_DAYS)
+    n, total = weighted([(old, 100)], cutoff)
     assert n == 0.5
     assert total == 50
 
