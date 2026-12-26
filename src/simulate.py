@@ -4,7 +4,7 @@ import sys
 from datetime import date
 
 from src.optimise import load_inputs, optimise
-from src.rates import HALF_LIFE_DAYS, K, load_history, load_players
+from src.rates import HALF_LIFE_DAYS, K, all_scores, load_history, load_players
 
 RUNS = 20000
 
@@ -65,6 +65,8 @@ if __name__ == "__main__":
     cutoff = date.fromisoformat(sys.argv[2])
     players = load_players()
     own, pools = build_samplers(players, load_history(sys.argv[1], players, cutoff), cutoff)
+    scores = all_scores(sys.argv[1], cutoff)
+    pools = {c: (scores, [1] * len(scores)) for c in pools}
     team = optimise(load_inputs())
 
     totals = simulate(team, own, pools)

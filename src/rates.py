@@ -6,6 +6,8 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+from src.backtest import load_matches
+
 from src.ingest import match_points, parse_match
 
 HALF_LIFE_DAYS = 1460  # placeholder: a 2-year-old match counts half
@@ -43,6 +45,10 @@ def load_history(zip_path, players, cutoff):
                 history[name].append((day, points.get(name, 0)))
     return history
 
+def all_scores(zip_path, cutoff):
+    """Every player's points in every men's Test finished before cutoff."""
+    return [points for _, end, scored in load_matches(zip_path) if end < cutoff
+            for points in scored.values()]
 
 def weighted(records, cutoff):
     """Return (effective number of matches, recency-weighted total)."""
@@ -51,7 +57,7 @@ def weighted(records, cutoff):
     return sum(weights), total
 
 
-def estimate(players, history, cutoff):
+def estimate(players, history, cutoff, prior=None):
     sums = {}
     for p in players:
         n, total = weighted(history[p["cricsheet_name"]], cutoff)
@@ -59,6 +65,9 @@ def estimate(players, history, cutoff):
         group[0] += n
         group[1] += total
     priors = {c: (t / n if n else 0.0) for c, (n, t) in sums.items()}
+
+    if prior is not None:
+        priors = {c: prior for c in priors}
 
     rows = []
     for p in players:
@@ -74,7 +83,10 @@ def estimate(players, history, cutoff):
 if __name__ == "__main__":
     cutoff = date.fromisoformat(sys.argv[2])
     players = load_players()
-    rows = estimate(players, load_history(sys.argv[1], players, cutoff), cutoff)
+    scores = all_scores(sys.argv[1], cutoff)
+    prior = sum(scores) / len(scores)
+    print(f"Prior for little-known players: {prior:.1f}")
+    rows = estimate(players, load_history(sys.argv[1], players, cutoff), cutoff, prior)
 
     for row in rows:
         print(f"{row['player']:24s}{row['category']:6s}"
