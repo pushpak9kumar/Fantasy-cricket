@@ -8,8 +8,8 @@ from pathlib import Path
 
 from src.ingest import match_points, parse_match
 
-HALF_LIFE_DAYS = 730   # placeholder: a 2-year-old match counts half
-K = 5                  # placeholder: prior is worth 5 matches
+HALF_LIFE_DAYS = 730  # placeholder: a 2-year-old match counts half
+K = 5                 # placeholder: prior is worth 5 matches
 
 
 def load_players(path="data/manual/players.csv"):
